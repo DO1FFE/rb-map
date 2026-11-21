@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Generate a list of tram lines from the GTFS feed."""
+"""Erzeuge eine Linienliste aus der lokalen GTFS-Datenbank."""
 
-from typing import List
-from app import load_gtfs_feed
+from pathlib import Path
+
+from gtfs_cache import GTFSSpeicher
 
 
 def main() -> None:
-    vehicles = load_gtfs_feed()
-    lines: List[str] = sorted({v["line"] for v in vehicles})
-    with open("data/line.txt", "w", encoding="utf-8") as f:
-        for line in lines:
-            f.write(f"{line}\n")
-    print(f"Wrote {len(lines)} lines to data/line.txt")
+    speicher = GTFSSpeicher(Path("data") / "gtfs_cache.sqlite3")
+    if not speicher.bereit():
+        print("Die GTFS-Datenbank ist noch nicht vorhanden. Starte zuerst die Webanwendung.")
+        return
+
+    linien = speicher.linien()
+    ziel = Path("data") / "line.txt"
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    with ziel.open("w", encoding="utf-8") as datei:
+        for eintrag in linien:
+            datei.write(f"{eintrag['nummer']}\n")
+    print(f"{len(linien)} Linien nach {ziel} geschrieben.")
 
 
 if __name__ == "__main__":

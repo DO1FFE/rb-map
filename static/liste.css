@@ -1,0 +1,74 @@
+/* Die Zielliste scrollt als ganze Seite; die Kartenansicht bleibt unverändert. */
+body.ziellistenseite { height: auto; min-height: 100%; overflow: auto; }
+.zielseite { display: flex; flex-direction: column; gap: 22px; width: min(100%, 1100px); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 26px 28px 0; }
+.zielseite .kopf { padding: 0; gap: 16px; }
+.zielseite .marke > div { min-width: 0; }
+.zielseite .markenuntertitel { overflow-wrap: anywhere; }
+.zielseite .farbschemaschalter { flex-shrink: 0; }
+.zielnavigation { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.zielknopf { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font-size: .84rem; font-weight: 600; text-decoration: none; }
+.zielknopf:hover { border-color: var(--auswahlrand); background: var(--akzent-hell); }
+.zielknopf.aktualisieren { color: var(--status-ok); background: var(--akzent-hell); border-color: var(--auswahlrand); }
+.zielinhalt { flex: 1; min-width: 0; }
+.zielübersicht { padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: var(--schatten); }
+.zielkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.zielquelle { margin: 0 0 7px; color: var(--status-ok); font-size: .76rem; font-weight: 650; }
+.zielkopf h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.5rem); line-height: 1.25; letter-spacing: -.03em; }
+.zielanzahl { display: flex; align-items: baseline; gap: 7px; margin: 0; padding: 9px 13px; border-radius: 12px; background: var(--feld); color: var(--muted); font-size: .8rem; }
+.zielanzahl strong { color: var(--text); font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.neufilter { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 100%; margin: 0 0 16px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--feld); color: var(--text); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.neufilter:hover { border-color: var(--neuziel-rand); }
+.neufilter:focus-visible { outline: 2px solid var(--neuziel-rand); outline-offset: 3px; }
+.neufilter[aria-checked="true"] { background: var(--neuziel-hintergrund); border-color: var(--neuziel-rand); color: var(--neuziel-text); }
+.neufilter-bahn { position: relative; flex: 0 0 34px; width: 34px; height: 20px; border-radius: 10px; background: var(--muted); }
+.neufilter-bahn::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.neufilter[aria-checked="true"] .neufilter-bahn { background: var(--neuziel-rand); }
+.neufilter[aria-checked="true"] .neufilter-bahn::after { transform: translateX(14px); }
+.neufilter-zustand { min-width: 2em; font-size: .75rem; text-align: right; }
+.neufilter[hidden], .fahrtzielliste[hidden], .fahrtzielliste > li[hidden], .zielübersicht .leer[hidden] { display: none; }
+.zielhinweis { max-width: 750px; margin: 0 0 9px; color: var(--muted); font-size: .88rem; line-height: 1.65; }
+.zielstand { margin: 0; color: var(--muted); font-size: .76rem; line-height: 1.6; }
+.zielverbindung { margin: 20px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--warnung); font-size: .82rem; line-height: 1.5; }
+.fahrtzielliste { columns: 2; column-gap: 30px; margin: 25px 0 0; padding: 0; list-style: none; }
+.fahrtzielliste > li { break-inside: avoid; margin: 0; padding: 0; border-bottom: 1px solid var(--line); color: var(--text); font-size: .93rem; line-height: 1.5; overflow-wrap: anywhere; }
+.zieldetails { min-width: 0; }
+.zielname { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 4px; border-radius: 7px; cursor: pointer; list-style: none; }
+.zielname::-webkit-details-marker { display: none; }
+.zielname::before { content: ""; flex: 0 0 7px; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
+.zieldetails[open] > .zielname::before { transform: rotate(45deg); }
+.zielname:hover { background: var(--akzent-hell); }
+.zielname:focus-visible { outline: 2px solid var(--status-ok); outline-offset: 2px; }
+.zielbeschriftung { min-width: 0; flex: 1; }
+.ziellistenseite { --neuziel-hintergrund: #f1edff; --neuziel-rand: #8061c3; --neuziel-text: #56358e; --neuziel-marke: #e5dbff; }
+:root[data-farbschema="dunkel"] .ziellistenseite { --neuziel-hintergrund: #29243b; --neuziel-rand: #ab8dea; --neuziel-text: #e0d1ff; --neuziel-marke: #42325e; }
+.fahrtzielliste > .ziel-neu { border-radius: 8px; background: var(--neuziel-hintergrund); box-shadow: inset 3px 0 var(--neuziel-rand); }
+.ziel-neu .zielname { padding-left: 10px; padding-right: 8px; }
+.zielneumarke { display: inline-block; flex: 0 0 auto; padding: 3px 7px; border: 1px solid var(--neuziel-rand); border-radius: 6px; background: var(--neuziel-marke); color: var(--neuziel-text); font-size: .67rem; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.zielneumarke[hidden] { display: none; }
+.zielneulegende .zielneumarke { margin-right: 5px; vertical-align: 1px; }
+.abfahrtsmaximum { display: block; margin-top: 3px; color: var(--muted); font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
+.abfahrtsmaximum[hidden] { display: none; }
+.maximumwert, .maximumlinie, .maximumleer { display: block; }
+.maximumlinie, .maximumleer { margin-top: 3px; }
+.maximumlinie time { font-variant-numeric: tabular-nums; }
+.zieldetails-inhalt { min-width: 0; padding: 0 4px 15px 23px; }
+.linienhinweis, .linienleer { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.linienliste { display: flex; flex-direction: column; gap: 12px; margin-top: 9px; }
+.linieneintrag { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; max-width: 100%; }
+.linienmaximum { margin: 0; color: var(--text); font-size: .78rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.linienempfang { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
+.linienempfang time { font-variant-numeric: tabular-nums; }
+.linienliste[hidden], .linienleer[hidden] { display: none; }
+.linienmarke { max-width: 100%; min-width: 0; padding: 4px 9px; border: 1px solid var(--auswahlrand); border-radius: 8px; background: var(--akzent-hell); color: var(--status-ok); font-size: .82rem; font-weight: 650; overflow-wrap: anywhere; }
+.linienleer { margin-top: 7px; }
+.zielübersicht .leer { margin: 24px 0 0; }
+.zielseite .fuss { position: static; padding: 0 0 calc(16px + env(safe-area-inset-bottom)); background: transparent; line-height: 1.5; }
+@media (max-width: 600px) {
+  .zielseite { gap: 16px; padding: 18px 14px 0; }
+  .zielübersicht { padding: 20px 18px; border-radius: 18px; }
+  .fahrtzielliste { columns: 1; margin-top: 18px; }
+  .zielknopf { padding: 10px 12px; font-size: .79rem; }
+  .zielhinweis { font-size: .83rem; }
+}
+
+/* © 2026 Erik Schauer, do1ffe@darc.de */

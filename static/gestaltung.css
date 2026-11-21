@@ -1,0 +1,439 @@
+:root {
+  color-scheme: light;
+  --text: #153c38;
+  --muted: #5f746c;
+  --line: #dfe8e2;
+  --panel: #fff;
+  --map-bg: #e8eee6;
+  --akzent: #087f75;
+  --akzent-hell: #e7f4ef;
+  --bus: #c53f32;
+  --tram: #f2c94c;
+  --ubahn: #245eb8;
+  --zug: #3f5666;
+  --sonstige: #8a5a00;
+  --warnung: #8a5a00;
+  --schatten: 0 2px 5px #183c3a03, 0 12px 32px #183c3a08;
+  --hintergrund: #f1f5f2;
+  --feld: #f4f7f5;
+  --feld-hover: #eaf2ed;
+  --fahrzeug-hover: #f2f8f4;
+  --fahrzeugfläche: #fafcfb;
+  --feldrand: #e6ede8;
+  --auswahlrand: #c1e3d8;
+  --leerer-bereich: #f6f8f5;
+  --scrollgriff: #c5d6cb;
+  --ziehgriff: #c4d1c8;
+  --pfeil: #879b91;
+  --archivrand: #d6dfd8;
+  --statusfläche: #fffffff2;
+  --statusrand: #d9e5dd;
+  --status-ok: #176449;
+  --status-warnung: #93601d;
+  --schalter-aus: #c3cec6;
+  --schalter-knopf: #fff;
+  --fensterschatten: 0 12px 38px #183c3a24;
+  --kartenschatten: 0 8px 35px #183c3a2b;
+  --kartenlink: #0078a8;
+  --haltestellenfläche: #fff;
+  --haltestellenfarbe: #1f5fa8;
+  --balkenrahmen: #fff;
+}
+:root[data-farbschema="dunkel"] {
+  color-scheme: dark;
+  --text: #e1eeeb;
+  --muted: #a5bbb5;
+  --line: #31474a;
+  --panel: #1b2b30;
+  --map-bg: #182426;
+  --akzent: #61d8c2;
+  --akzent-hell: #25453f;
+  --warnung: #eec27b;
+  --schatten: 0 2px 5px #0001, 0 12px 32px #0003;
+  --hintergrund: #111b20;
+  --feld: #25363c;
+  --feld-hover: #30464c;
+  --fahrzeug-hover: #24383b;
+  --fahrzeugfläche: #1f3035;
+  --feldrand: #34484d;
+  --auswahlrand: #4b8c7d;
+  --leerer-bereich: #223338;
+  --scrollgriff: #536e69;
+  --ziehgriff: #6b8680;
+  --pfeil: #9bb6ad;
+  --archivrand: #526c67;
+  --statusfläche: #1b2a30f2;
+  --statusrand: #526c6780;
+  --status-ok: #88e0b7;
+  --status-warnung: #f2cb8a;
+  --schalter-aus: #647b75;
+  --schalter-knopf: #f5fffc;
+  --fensterschatten: 0 12px 38px #0006;
+  --kartenschatten: 0 8px 35px #0008;
+  --kartenlink: #8fcdf2;
+  --haltestellenfläche: #213b48;
+  --haltestellenfarbe: #a5d3ff;
+  --balkenrahmen: #b5c9c4;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--hintergrund); color: var(--text); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+button, select, input { font: inherit; }
+button, select, summary, input { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; }
+button, summary, select { cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--akzent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+svg { display: block; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.kleines-symbol { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; }
+
+.app { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 16px; height: 100vh; height: 100dvh; padding: 20px 24px 0; overflow: hidden; }
+.kopf { display: flex; align-items: center; justify-content: space-between; min-width: 0; }
+.marke { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.markenzeichen { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 14px; color: #fff; background: #087f75; box-shadow: inset 0 1px 0 #ffffff24, 0 5px 13px #087f7520; }
+.markenzeichen svg { width: 31px; height: 31px; }
+h1 { margin: 0; font-size: clamp(1.15rem, 1.65vw, 1.5rem); font-weight: 760; letter-spacing: -.04em; line-height: 1.2; }
+.markenuntertitel { margin: 4px 0 0; font-size: .76rem; color: var(--muted); letter-spacing: .01em; }
+.kopfzusatz { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--auswahlrand); border-radius: 999px; background: var(--akzent-hell); color: var(--status-ok); font-size: .73rem; font-weight: 650; white-space: nowrap; }
+.kopfzusatz svg { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.kopfaktionen { display: flex; align-items: center; gap: 12px; flex-shrink: 0; margin-left: 12px; }
+.farbschemaschalter { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 44px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); color: var(--text); font-size: .78rem; font-weight: 600; box-shadow: 0 1px 2px #183c3a04; transition: background .15s ease, border-color .15s ease; }
+.farbschemaschalter:hover { background: var(--akzent-hell); border-color: var(--auswahlrand); }
+.farbschemaschalter[aria-checked="true"] { color: var(--akzent); }
+.farbschemaschalter svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.farbschema-sonne, :root[data-farbschema="dunkel"] .farbschema-mond { display: none; }
+:root[data-farbschema="dunkel"] .farbschema-sonne { display: block; }
+
+.filterleiste { position: relative; z-index: 1100; display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 19px; background: var(--panel); box-shadow: var(--schatten); }
+.filterfeld { display: block; position: relative; width: 190px; min-width: 0; }
+.filterfeld > span, .filterbezeichnung { position: absolute; left: 13px; top: 7px; color: var(--muted); font-size: .65rem; line-height: 1.25; font-weight: 600; letter-spacing: .015em; pointer-events: none; }
+.filterfeld select { display: block; width: 100%; height: 50px; min-width: 0; border: 1px solid var(--feldrand); border-radius: 11px; padding: 20px 30px 5px 12px; background: var(--feld); color: var(--text); font-size: .86rem; font-weight: 600; transition: background .15s ease, border-color .15s ease; }
+.filterfeld select:hover { background: var(--feld-hover); border-color: var(--auswahlrand); }
+.verkehrsmittelauswahl { width: 210px; }
+.zeitraum-menü { position: relative; width: 180px; flex-shrink: 0; }
+.zeitraum-menü summary { position: relative; display: flex; align-items: flex-end; width: 100%; height: 50px; padding: 20px 30px 7px 12px; border: 1px solid var(--feldrand); border-radius: 11px; background: var(--feld); list-style: none; transition: background .15s ease, border-color .15s ease; }
+.zeitraum-menü summary::-webkit-details-marker { display: none; }
+.zeitraum-menü summary:hover, .zeitraum-menü[open] summary { background: var(--akzent-hell); border-color: var(--auswahlrand); }
+.zeitraum-menü output { white-space: nowrap; font-size: .86rem; font-weight: 650; }
+.zeitraum-menü summary svg { position: absolute; right: 10px; top: 21px; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.zeitraum-menü[open] summary svg { transform: rotate(180deg); }
+.zeitraumauswahl { position: absolute; top: calc(100% + 18px); left: 0; width: 340px; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--fensterschatten); }
+.zeitraumkopf { font-size: .92rem; font-weight: 700; }
+#zeitraumregler { display: block; width: 100%; height: 44px; margin: 4px 0 0; accent-color: var(--akzent); cursor: pointer; }
+.zeitraumstufen { display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; }
+.zeitraumhilfe { margin: 14px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.schalter { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin-left: auto; padding: 0 12px; font-size: .81rem; font-weight: 550; cursor: pointer; white-space: nowrap; }
+.schalter input { appearance: none; position: relative; flex: 0 0 auto; width: 34px; height: 21px; margin: 0; border-radius: 999px; background: var(--schalter-aus); cursor: pointer; transition: background .18s ease; }
+.schalter input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--schalter-knopf); box-shadow: 0 1px 3px #0002; transition: transform .18s ease; }
+.schalter input:checked { background: var(--akzent); }
+.schalter input:checked::before { transform: translateX(13px); }
+.symbolknopf { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 10px; border: 1px solid var(--feldrand); border-radius: 12px; background: var(--feld); transition: background .15s ease, border-color .15s ease; }
+.symbolknopf:hover, .symbolknopf[aria-expanded="true"] { background: var(--akzent-hell); color: var(--akzent); }
+.symbolknopf svg { width: 23px; height: 23px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; fill: none; }
+.symbolknopf .gefüllt { fill: currentColor; stroke: none; }
+
+.infobereich { position: absolute; right: 0; top: calc(100% + 10px); width: 360px; max-width: calc(100vw - 32px); max-height: min(600px, calc(100dvh - 210px)); overflow-y: auto; overscroll-behavior: contain; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); box-shadow: var(--fensterschatten); }
+.infokopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -4px -4px 10px 0; }
+.infokopf h2 { margin: 0; font-size: 1.12rem; letter-spacing: -.02em; }
+.infobereich h3 { margin: 20px 0 10px; font-size: .85rem; }
+.hinweis, .legendenhilfe { margin: 0 0 12px; font-size: .81rem; line-height: 1.6; color: var(--muted); }
+.dateninformationen { display: flex; flex-wrap: wrap; gap: 6px; }
+.dateninformationen span { padding: 5px 8px; border-radius: 6px; background: var(--feld); color: var(--muted); font-size: .68rem; }
+.legende { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.legendenpunkt { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .78rem; }
+.legendenpunkt::before { content: ""; width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: var(--legendenfarbe); }
+
+.arbeitsflaeche { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 354px; gap: 18px; }
+.kartenbereich { position: relative; isolation: isolate; min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--map-bg); box-shadow: var(--schatten); }
+#map { width: 100%; height: 100%; min-height: 0; background: var(--map-bg); }
+.statusleiste { position: absolute; z-index: 500; top: 16px; right: 16px; display: grid; grid-template-columns: auto auto; align-items: center; gap: 7px 14px; max-width: calc(100% - 92px); padding: 11px 13px; border: 1px solid var(--statusrand); border-radius: 14px; background: var(--statusfläche); box-shadow: 0 4px 18px #183c3a16; pointer-events: none; font-size: .72rem; }
+.statusüberschrift { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 18px; color: var(--text); font-size: .76rem; font-weight: 700; letter-spacing: -.01em; }
+.statusquelle { padding: 2px 6px; border: 1px solid var(--auswahlrand); border-radius: 5px; background: var(--akzent-hell); color: var(--status-ok); font-size: .57rem; font-weight: 750; letter-spacing: .06em; line-height: 1.3; }
+#verbindungsstatus { display: inline-flex; align-items: center; gap: 7px; color: var(--status-ok); font-weight: 650; }
+#verbindungsstatus::before { content: ""; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: #28946c; box-shadow: 0 0 0 3px #28946c15; }
+#verbindungsstatus.hinweis-chip { color: var(--status-warnung); }
+#verbindungsstatus.hinweis-chip::before { background: #c08628; box-shadow: 0 0 0 3px #c0862818; }
+#feedzeit { color: var(--muted); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.seitenleiste { min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--panel); border-radius: 22px; overflow: hidden; box-shadow: var(--schatten); }
+.listenkopf { position: relative; display: flex; align-items: center; gap: 11px; flex-shrink: 0; padding: 21px 22px 18px; }
+.listensymbol { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border: 1px solid var(--auswahlrand); border-radius: 12px; background: var(--akzent-hell); color: var(--akzent); }
+.listensymbol svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.listentext { min-width: 0; flex: 1; }
+.listenkopf h2 { margin: 0; font-size: 1.14rem; letter-spacing: -.025em; font-weight: 700; }
+.listenzahlen { margin: 5px 0 0; color: var(--muted); font-size: .75rem; }
+.listenzahlen strong { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.listenzahlen > span { margin: 0 5px; }
+#listenumschalter { display: none; }
+.listeninhalt { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 12px; scrollbar-width: thin; scrollbar-color: var(--scrollgriff) transparent; }
+.listensortierung { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 139px; gap: 8px; padding: 4px 0 12px; background: var(--panel); }
+.sortierauswahl { position: relative; display: block; min-width: 0; }
+.sortierauswahl > span { position: absolute; top: 7px; left: 11px; color: var(--muted); font-size: .65rem; line-height: 1.25; pointer-events: none; }
+.sortierauswahl select { width: 100%; min-width: 0; height: 50px; padding: 21px 22px 5px 10px; border: 1px solid var(--feldrand); border-radius: 11px; background: var(--feld); color: var(--text); font-size: .76rem; font-weight: 600; }
+.sortierrichtung { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; padding: 8px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); font-size: .73rem; font-weight: 600; white-space: nowrap; }
+.sortierrichtung svg { flex-shrink: 0; width: 16px; height: 16px; }
+.sortierauswahl select:hover, .sortierrichtung:hover { background: var(--feld-hover); }
+.fahrzeugliste { display: grid; gap: 8px; }
+.fahrzeug { display: grid; grid-template-columns: auto minmax(0, 1fr) 16px; grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 7px; width: 100%; padding: 15px 10px; border: 1px solid var(--feldrand); border-radius: 14px; background: var(--fahrzeugfläche); color: var(--text); text-align: left; cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.fahrzeug:hover { background: var(--fahrzeug-hover); border-color: var(--auswahlrand); }
+.fahrzeug[aria-pressed="true"], .fahrzeug.ausgewählt { background: var(--akzent-hell); border-color: var(--auswahlrand); box-shadow: inset 3px 0 0 var(--akzent); }
+.linienplakette { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 49px; min-height: 32px; padding: 5px 8px; border-radius: 9px; background: var(--linienfarbe, var(--akzent)); color: var(--linientextfarbe, #fff); font-size: .82rem; line-height: 1.3; font-weight: 800; white-space: nowrap; }
+.fahrzeug > .linienplakette { grid-column: 1; grid-row: 1 / 3; align-self: start; }
+.fahrzeug-ziel { grid-column: 2; grid-row: 1; min-width: 0; font-weight: 650; font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
+.fahrzeug-auslastung { grid-column: 2; grid-row: 2; display: flex; align-items: center; gap: 6px; min-height: 18px; color: var(--muted); font-size: .71rem; line-height: 1.3; }
+.fahrzeug-pfeil { grid-column: 3; grid-row: 1 / 3; width: 15px; height: 15px; color: var(--pfeil); fill: none; stroke: currentColor; stroke-width: 1.7; }
+.fahrzeug.ältere-position .linienplakette { opacity: .65; }
+.fahrzeug.ältere-position { border: 1px dashed var(--archivrand); }
+.leer { margin: 4px 8px; padding: 26px 14px; border-radius: 14px; background: var(--leerer-bereich); color: var(--muted); font-size: .84rem; line-height: 1.6; text-align: center; }
+.fuss { padding: 0 0 12px; color: var(--muted); font-size: .69rem; text-align: center; }
+.fuss a { color: inherit; text-decoration: none; }
+.fuss a:hover { text-decoration: underline; }
+
+.leaflet-container { font: inherit; }
+/* Nur die Grundkarte umfärben: Fahrzeuge, Auslastung und Popups bleiben unverändert. */
+:root[data-farbschema="dunkel"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(.55) brightness(.88) contrast(.9);
+}
+.leaflet-top .leaflet-control { margin-top: 16px; }
+.leaflet-left .leaflet-control { margin-left: 16px; }
+.leaflet-control-zoom.leaflet-bar { overflow: hidden; border: 0; border-radius: 12px; box-shadow: 0 3px 14px #183c3a24; }
+.leaflet-bar a { width: 36px; height: 36px; line-height: 36px; color: var(--text); border-color: var(--line); background: var(--panel); }
+.leaflet-bar a:hover, .leaflet-bar a:focus { background: var(--feld-hover); color: var(--text); }
+.leaflet-bar a.leaflet-disabled { background: var(--feld); color: var(--muted); }
+.leaflet-bar a:first-child, .leaflet-bar a:last-child { border-radius: 0; }
+.leaflet-control-attribution { font-size: 10px; }
+.leaflet-container .leaflet-control-attribution { background: var(--statusfläche); color: var(--muted); }
+.leaflet-control-attribution a { color: var(--kartenlink); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
+.leaflet-popup-content-wrapper { border-radius: 17px; padding: 1px; box-shadow: var(--kartenschatten); }
+.leaflet-popup-content { margin: 17px 24px 17px 17px; font-size: .8rem; line-height: 1.5; }
+.leaflet-container a.leaflet-popup-close-button { right: 3px; top: 3px; color: var(--muted); }
+.leaflet-container a.leaflet-popup-close-button:hover, .leaflet-container a.leaflet-popup-close-button:focus { color: var(--text); }
+.leaflet-tooltip { background: var(--panel); border-color: var(--line); color: var(--text); }
+.leaflet-tooltip-top::before { border-top-color: var(--line); }
+.leaflet-tooltip-bottom::before { border-bottom-color: var(--line); }
+.leaflet-tooltip-left::before { border-left-color: var(--line); }
+.leaflet-tooltip-right::before { border-right-color: var(--line); }
+.popup { min-width: 190px; max-width: 270px; color: var(--text); }
+.popup-kopf { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 13px; }
+.popup-ziel { display: block; padding-top: 4px; color: var(--text); font-size: .94rem; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+.popup-auslastung { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .77rem; }
+.popup-empfang { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--muted); font-size: .7rem; }
+.popup-empfang .kleines-symbol, .popup-auslastung .kleines-symbol { width: 15px; height: 15px; }
+.popup > strong { display: block; color: var(--text); font-size: .95rem; }
+.popup > span { display: block; margin-top: 4px; color: var(--muted); }
+    .fahrzeug-symbol {
+      --marker-größe: 32px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      width: calc(var(--marker-größe) + 14px);
+      height: var(--marker-größe);
+    }
+
+    .fahrzeug-symbol.ältere-position {
+      opacity: 0.55;
+    }
+
+    .fahrzeug-symbol.ältere-position .fahrzeug-marker,
+    .fahrzeug.ältere-position {
+      border-style: dashed;
+    }
+
+    .fahrzeug-marker {
+      --marker-farbe: var(--akzent);
+      position: relative;
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
+      width: var(--marker-größe);
+      height: var(--marker-größe);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: var(--marker-farbe);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+      color: var(--marker-text-farbe, #fff);
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .fahrzeug-marker.mit-richtung::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 8px solid var(--marker-farbe);
+      transform: translateX(-50%) rotate(var(--richtung, 0deg));
+      transform-origin: 50% calc(var(--marker-größe) / 2 + 7px);
+    }
+
+    .auslastungsbalken {
+      display: grid;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      flex-shrink: 0;
+      width: 11px;
+      height: 30px;
+      padding: 1px;
+      border: 1px solid var(--balkenrahmen);
+      border-radius: 3px;
+      background: var(--balkenrahmen);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .auslastungssegment {
+      border-radius: 1px;
+      background: #9ca3af;
+    }
+
+    .auslastungsbalken[data-auslastung="EMPTY"] .unten,
+    .auslastungsbalken[data-auslastung="HALF"] .unten,
+    .auslastungsbalken[data-auslastung="FULL"] .unten {
+      background: #16a34a;
+    }
+
+    .auslastungsbalken[data-auslastung="HALF"] .mitte,
+    .auslastungsbalken[data-auslastung="FULL"] .mitte {
+      background: #f59e0b;
+    }
+
+    .auslastungsbalken[data-auslastung="FULL"] .oben {
+      background: #dc2626;
+    }
+
+    .haltestellen-marker {
+      display: grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--haltestellenfarbe);
+      border-radius: 50%;
+      background: var(--haltestellenfläche);
+      color: var(--haltestellenfarbe);
+      font-size: 0.58rem;
+      font-weight: 900;
+      opacity: 0.86;
+      line-height: 1;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+
+
+.fahrzeug-auslastung .auslastungsbalken { width: 8px; height: 18px; border: 0; padding: 0; box-shadow: none; background: transparent; }
+
+@media (min-width: 901px) and (max-width: 1150px) {
+  .app { padding: 16px 18px 0; gap: 14px; }
+  .arbeitsflaeche { grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; }
+  .filterfeld { flex: 1; width: auto; }
+  .zeitraum-menü { width: 160px; }
+  .schalter { padding: 0 6px; }
+  .statusleiste { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 4px; }
+  .statusüberschrift { width: 100%; }
+}
+@media (max-width: 900px) {
+  .app { padding: 0; gap: 0; }
+  .kopf { min-height: 62px; padding: 10px 16px; }
+  .marke { gap: 9px; }
+  .markenzeichen { width: 35px; height: 35px; border-radius: 11px; }
+  .markenzeichen svg { width: 27px; height: 27px; }
+  h1 { font-size: 1.08rem; letter-spacing: -.035em; }
+  .markenuntertitel { font-size: .64rem; margin-top: 2px; }
+  .kopfzusatz { display: none; }
+  .kopfaktionen { gap: 0; margin-left: 8px; }
+  .farbschemaschalter { width: 44px; height: 44px; padding: 10px; }
+  .farbschema-beschriftung { display: none; }
+  .filterleiste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; padding: 0 12px 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .filterfeld { width: auto; }
+  .verkehrsmittelauswahl { grid-column: 1; grid-row: 1; }
+  .linienauswahl { grid-column: 2 / 4; grid-row: 1; }
+  .verkehrsmittelauswahl select { padding-right: 20px; }
+  .filterfeld select, .zeitraum-menü summary { background: var(--panel); }
+  .zeitraum-menü { position: static; width: auto; grid-column: 1; grid-row: 2; }
+  .zeitraum-menü summary { padding-left: 12px; }
+  .zeitraum-menü output { font-size: .81rem; }
+  .filterbezeichnung { left: 12px; }
+  .zeitraumauswahl { left: 12px; top: calc(100% - 3px); width: min(340px, calc(100vw - 24px)); z-index: 2; padding: 18px; }
+  .schalter { grid-column: 2; grid-row: 2; margin: 0; padding: 0 6px; gap: 7px; min-width: 0; border: 1px solid var(--feldrand); border-radius: 11px; background: var(--panel); font-size: .74rem; }
+  .schalter input { width: 30px; height: 19px; }
+  .schalter input::before { width: 13px; height: 13px; }
+  .schalter input:checked::before { transform: translateX(11px); }
+  #infoknopf { grid-column: 3; grid-row: 2; height: 50px; background: var(--panel); }
+  .infobereich { top: calc(100% - 3px); right: 12px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 230px); z-index: 3; }
+  .arbeitsflaeche { --listenhöhe: 92px; display: block; min-height: 0; overflow: hidden; }
+  .arbeitsflaeche:has(.seitenleiste[data-zustand="offen"]) { --listenhöhe: min(70%, 480px); }
+  .kartenbereich { position: absolute; inset: 0; border-right: 0; border-bottom: 0; border-left: 0; border-radius: 20px 20px 0 0; box-shadow: none; }
+  .statusleiste { top: 12px; right: 12px; max-width: calc(100% - 76px); grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 4px; padding: 8px 10px; font-size: .68rem; }
+  .statusüberschrift { width: 100%; font-size: .7rem; }
+  .statusquelle { font-size: .52rem; padding: 1px 5px; }
+  .arbeitsflaeche:has(.seitenleiste[data-zustand="offen"]) .statusleiste { left: 12px; right: auto; }
+  #feedzeit { font-size: .62rem; }
+  .seitenleiste { position: absolute; z-index: 700; left: 8px; right: 8px; bottom: 0; height: var(--listenhöhe); border-bottom: 0; border-radius: 21px 21px 0 0; box-shadow: 0 -5px 26px #183c3a20; transition: height .22s ease; }
+  .listenkopf { min-height: 92px; padding: 25px 20px 14px; }
+  .listenkopf h2 { font-size: 1.03rem; }
+  .listensymbol { width: 34px; height: 34px; border-radius: 10px; }
+  .listensymbol svg { width: 19px; height: 19px; }
+  .listenzahlen { font-size: .72rem; margin-top: 5px; }
+  #listenumschalter { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 21px 21px 0 0; background: transparent; touch-action: none; user-select: none; }
+  #listenumschalter::before { content: ""; position: absolute; top: 9px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: 999px; background: var(--ziehgriff); }
+  #listenumschalter::after { content: ""; position: absolute; right: 24px; top: 43px; width: 9px; height: 9px; border-left: 2px solid var(--akzent); border-top: 2px solid var(--akzent); transform: rotate(45deg); }
+  #listenumschalter:focus-visible { outline-offset: -4px; }
+  .seitenleiste[data-zustand="offen"] #listenumschalter::after { top: 39px; transform: rotate(225deg); }
+  .seitenleiste[data-zustand="zu"] .listeninhalt { visibility: hidden; }
+  .listeninhalt { padding: 0 10px 12px; }
+  .fahrzeug { padding: 13px 10px; }
+  .leaflet-top .leaflet-control { margin-top: 12px; }
+  .leaflet-left .leaflet-control { margin-left: 12px; }
+  .leaflet-bottom { bottom: calc(var(--listenhöhe) + 4px); transition: bottom .22s ease; }
+  .leaflet-control-attribution { max-width: calc(100vw - 16px); font-size: 8px; }
+  .fuss { position: relative; z-index: 701; margin: 0; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); font-size: .62rem; }
+}
+@media (max-width: 360px) {
+  .kopf { padding-left: 12px; }
+  .filterleiste { padding-left: 8px; padding-right: 8px; gap: 6px; }
+  .filterfeld select { font-size: .8rem; padding-left: 10px; }
+  .verkehrsmittelauswahl select { padding-right: 20px; font-size: .75rem; }
+  .filterfeld > span { left: 11px; }
+  .schalter { font-size: .67rem; gap: 5px; }
+  .zeitraum-menü summary { padding-left: 10px; padding-right: 22px; }
+  .zeitraum-menü output { font-size: .77rem; }
+  .zeitraum-menü summary svg { right: 6px; width: 12px; }
+  .kartenbereich:has(.leaflet-popup) .statusleiste { top: auto; bottom: calc(var(--listenhöhe) + 16px); left: 12px; right: auto; }
+}
+@media (min-width: 600px) and (max-width: 900px) and (max-height: 500px) {
+  .kopf { min-height: 44px; padding: 0 12px; }
+  .markenzeichen { width: 30px; height: 30px; border-radius: 9px; }
+  .markenzeichen svg { width: 24px; height: 24px; }
+  .markenuntertitel { display: none; }
+  .filterleiste { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 112px 44px; gap: 6px; padding: 0 10px 8px; }
+  .verkehrsmittelauswahl { grid-column: 1; grid-row: 1; }
+  .linienauswahl { grid-column: 2; grid-row: 1; }
+  .zeitraum-menü { grid-column: 3; grid-row: 1; }
+  .schalter { grid-column: 4; grid-row: 1; min-height: 44px; }
+  #infoknopf { grid-column: 5; grid-row: 1; height: 44px; }
+  .filterfeld select, .zeitraum-menü summary { height: 44px; padding-top: 17px; padding-bottom: 4px; }
+  .filterfeld > span, .filterbezeichnung { top: 5px; }
+  .zeitraum-menü summary svg { top: 17px; }
+  .zeitraumauswahl { left: auto; right: 10px; }
+  .infobereich { max-height: calc(100dvh - 125px); }
+  .arbeitsflaeche { --listenhöhe: 68px; }
+  .arbeitsflaeche:has(.seitenleiste[data-zustand="offen"]) { --listenhöhe: min(65%, 320px); }
+  .listenkopf { min-height: 68px; padding: 18px 20px 10px; }
+  .listenkopf > div { display: flex; align-items: baseline; gap: 14px; }
+  #listenumschalter::after { top: 32px; }
+  .seitenleiste[data-zustand="offen"] #listenumschalter::after { top: 28px; }
+  .fuss { padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 360px) {
+  .listensortierung { grid-template-columns: minmax(0, 1fr) 120px; }
+  .sortierrichtung { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+/* © 2026 Erik Schauer, do1ffe@darc.de */

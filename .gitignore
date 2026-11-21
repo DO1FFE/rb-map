@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+pruefbelege/
+
+# Lokale Datenbasis und große Cache-Dateien
+data/gtfs_cache.sqlite3*
+data/gtfs_de_nv_latest.zip
+data/essen_grenze.geojson
+data/zaepp_positionen.sqlite3*

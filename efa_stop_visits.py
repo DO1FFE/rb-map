@@ -21,7 +21,7 @@ def fetch_visits_by_name(name: str) -> None:
     }
 
     try:
-        response = requests.get(url, params=params)
+        response = requests.get(url, params=params, timeout=(5, 15))
         response.raise_for_status()
         data = response.json()
         visits = data.get("stopVisits", [])
@@ -42,10 +42,12 @@ def fetch_visits_by_name(name: str) -> None:
             print(f"Haltestelle: {stop_name}")
             print(f"Geoposition: {j.get('vehicleLocation', {})}")
             print("-" * 40)
-    except requests.HTTPError as e:
+    except requests.RequestException as e:
         print("Fehler beim Abruf:", e)
 
 
 if __name__ == "__main__":
     # Beispiel
     fetch_visits_by_name("Franziskanerstr")
+
+# © 2026 Erik Schauer, do1ffe@darc.de

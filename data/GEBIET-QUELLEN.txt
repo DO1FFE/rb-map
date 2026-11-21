@@ -1,0 +1,26 @@
+Stadtgrenzen für Essen und Mülheim an der Ruhr
+
+Die Datei ruhrbahn_gebiet.geojson enthält eine FeatureCollection aus den
+folgenden OpenStreetMap-Verwaltungsgrenzen, jeweils in WGS84 [Länge, Breite]:
+
+Essen: Relation 62713, bestehender Projektbestand essen_grenze.geojson.
+https://www.openstreetmap.org/relation/62713
+
+Mülheim an der Ruhr: Relation 62385, muelheim_grenze.geojson.
+https://www.openstreetmap.org/relation/62385
+Am 25.10.2026 mit einer einzelnen Nominatim-Suchanfrage und polygon_geojson=1
+bezogen. Suchbegriff: Mülheim an der Ruhr, Nordrhein-Westfalen, Deutschland.
+Die Originalantwort ist lokal in pruefbelege/muelheim-nominatim-original.json
+gesichert. Keine Vereinfachung der Geometrie; das Essen-Feature blieb unverändert.
+Der Kartendienst verwendet nur die lokalen Dateien und stellt keine laufenden
+Anfragen an Nominatim. Nutzungsbedingungen:
+https://operations.osmfoundation.org/policies/nominatim/
+
+Geodaten: © OpenStreetMap-Mitwirkende, Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Die Lizenz gilt auch für die zusammengefassten OSM-Geometrien. Die sichtbare
+OpenStreetMap-Namensnennung bleibt in der Kartenansicht erhalten.
+
+Dokumentation: © 2026 Erik Schauer, do1ffe@darc.de

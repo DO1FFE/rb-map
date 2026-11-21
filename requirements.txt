@@ -1,0 +1,7 @@
+Flask>=3.0,<4
+requests>=2.31,<3
+paho-mqtt==2.1.0
+# Für bestehende Fahrplanwerkzeuge und deren Regressionstests.
+gtfs-realtime-bindings>=2.0,<3
+
+# © 2026 Erik Schauer, do1ffe@darc.de
