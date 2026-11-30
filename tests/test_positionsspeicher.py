@@ -206,7 +206,7 @@ class PositionsspeicherTest(unittest.TestCase):
             self.assertEqual(daten["fahrzeuge"][0]["status"], "aktuell")
             self.assertIn("Fahrzeugspeicher", daten["status"]["speicherfehler"])
 
-    def test_schreibfehler_und_bereinigungsfehler_bleiben_trotz_liveempfang_sichtbar(self):
+    def test_erfolgreiche_speicherung_löscht_warnung_und_neuer_fehler_erscheint(self):
         with uhr(0):
             dienst = self._dienst()
             self._verbinde(dienst)
@@ -217,7 +217,7 @@ class PositionsspeicherTest(unittest.TestCase):
             self.assertIn("Datenträger voll", dienst.lade()["status"]["speicherfehler"])
         with uhr(2):
             self._empfange(dienst)
-            self.assertIn("Datenträger voll", dienst.lade()["status"]["speicherfehler"])
+            self.assertEqual(dienst.lade()["status"]["speicherfehler"], "")
         with uhr(21602), mock.patch.object(dienst._speicher, "entferne", side_effect=sqlite3.OperationalError("Schreibschutz")):
             self.assertEqual(dienst.lade(21600)["fahrzeuge"], [])
             self.assertIn("Schreibschutz", dienst.lade()["status"]["speicherfehler"])

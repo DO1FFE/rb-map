@@ -232,8 +232,6 @@ class ZaeppDienst:
                         self._melde_speicherfehler(fehler)
 
     def _melde_speicherfehler(self, fehler) -> None:
-        # Ein später erfolgreicher Einzelzugriff beweist nicht, dass zuvor
-        # fehlgeschlagene Schreibvorgänge nachgeholt wurden. Deshalb sichtbar lassen.
         self._speicherfehler = f"Der dauerhafte Fahrzeugspeicher ist gestört: {fehler}"
 
     def _prüfe_gespeicherte_position(self, fahrzeug: dict, jetzt: datetime) -> tuple[dict, float]:
@@ -345,6 +343,8 @@ class ZaeppDienst:
                 self._sichere_ziellinien()
             except (OSError, ValueError, sqlite3.Error) as fehler:
                 self._melde_speicherfehler(fehler)
+            else:
+                self._speicherfehler = ""
 
     def _merke_fahrtziel(self, wert, empfangen_um=None) -> str:
         ziel = normalisiere_fahrtziel(wert)
