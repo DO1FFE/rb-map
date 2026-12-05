@@ -193,6 +193,8 @@ class ZaeppDienst:
         self._ende = threading.Event()
         self._thread = None
         self._client = None
+        self._ausfallpositionen = {}
+        self._letzter_liveempfang = None
         self._fahrzeuge = {}
         self._fahrtziele = {}
         self._fahrtziel_empfang = {}
@@ -223,7 +225,7 @@ class ZaeppDienst:
             if self._speicher is not None:
                 # Ein gestörter Zielabruf darf vorhandene Fahrzeugpositionen
                 # nicht am Wiederherstellen hindern; Ziele später erneut einlesen.
-                for laden in (self._lade_zielspeicher, self._lade_ziellinien,
+                for laden in (self._lade_ausfallpositionen, self._lade_zielspeicher, self._lade_ziellinien,
                               self._lade_positionsspeicher, self._sichere_fahrtziele,
                               self._sichere_ziellinien):
                     try:
@@ -538,6 +540,7 @@ class ZaeppDienst:
         return {
             "quelle": "ZÄPP / ivanto", "verbunden": self._verbunden, "abonniert": self._abonniert,
             "anzahl_fahrzeuge": anzahl, "anzahl_altstaende": self._altstände,
+            "ausfallanzeige": self._ausfall_aktiv(),
             "anzahl_ungueltige_meldungen": self._ungültige,
             "letzte_aktualisierung": self._letzte_aktualisierung, "serverzeit": _utc_jetzt(),
             "fehler": self._fehler, "hinweis": positionshinweis(zeitraum),
@@ -631,6 +634,51 @@ class ZaeppDienst:
             with self._sperre:
                 self._live_abonnements.discard(abonnement)
 
+    def _lade_ausfallpositionen(self):
+        for kennung, meldung, empfang in self._speicher.lade_ausfallpositionen():
+            try:
+                daten = prüfe_nutzlast(meldung, STANDARD_TOPIC[:-1] + kennung)
+                if empfang is not None:
+                    empfangszeit_utc(empfang)
+                if daten and not daten.get("offline") and self.stadt_filter.enthaelt(
+                        daten["latitude"], daten["longitude"]):
+                    self._ausfallpositionen[kennung] = (daten, empfang)
+            except (ValueError, TypeError, OverflowError):
+                continue
+
+    def _merke_ausfallposition(self, daten, meldung, empfang):
+        kennung = str(daten["vehicleId"])
+        bisher = self._ausfallpositionen.get(kennung)
+        if daten.get("offline") or not self.stadt_filter.enthaelt(daten["latitude"], daten["longitude"]):
+            if bisher is None:
+                return
+            del self._ausfallpositionen[kennung]
+            meldung = None
+        else:
+            if empfang is None and bisher and bisher[0] == daten:
+                return
+            self._ausfallpositionen[kennung] = (daten, empfang)
+        if self._speicher is not None:
+            try:
+                self._speicher.merke_ausfallposition(kennung, meldung, empfang)
+            except (OSError, sqlite3.Error) as fehler:
+                self._melde_speicherfehler(fehler)
+
+    def lade_ausfallanzeige(self):
+        with self._sperre:
+            if not self._ausfall_aktiv():
+                return []
+            return [{"id": "ivanto:rbe:" + kennung, "linie": daten.get("line", ""),
+                     "ziel": daten.get("direction", ""), "lat": daten["latitude"], "lon": daten["longitude"],
+                     "verkehrsmittel": FAHRZEUGARTEN.get(daten.get("category"), "Unbekannt"),
+                     "auslastungen": [], "quelle": "zaepp", "status": "veraltet",
+                     "ausfallposition": True, "empfangen_um": empfang}
+                    for kennung, (daten, empfang) in self._ausfallpositionen.items()]
+
+    def _ausfall_aktiv(self):
+        return (not self._verbunden or not self._abonniert or self._letzter_liveempfang is None
+                or time.monotonic() - self._letzter_liveempfang >= VERALTET_NACH_SEKUNDEN)
+
     def verarbeite_nachricht(self, topic: str, nutzlast: bytes, *, retained: bool = False) -> None:
         """Verarbeitet Empfang oder eine Testaufzeichnung ohne Netzverbindung."""
         try:
@@ -643,11 +691,14 @@ class ZaeppDienst:
             return
         with self._sperre:
             if retained:
+                self._merke_ausfallposition(daten, nutzlast, None)
                 self._altstände += 1
                 return
             jetzt = time.monotonic()
             self._bereinige_fahrzeuge(jetzt)
             zeit = _utc_jetzt()
+            self._letzter_liveempfang = jetzt
+            self._merke_ausfallposition(daten, nutzlast, zeit)
             self._letzte_aktualisierung = zeit
             kennung = str(daten["vehicleId"])
             if daten.get("offline", False) or not self.stadt_filter.enthaelt(daten["latitude"], daten["longitude"]):

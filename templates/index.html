@@ -8,7 +8,7 @@
   <title>ÖPNV in Echtzeit · Essen und Mülheim an der Ruhr</title>
   <script src="/static/farbschema.js?v=20261025-darkmode1"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
-  <link rel="stylesheet" href="/static/gestaltung.css?v=20261030-echtzeit1">
+  <link rel="stylesheet" href="/static/gestaltung.css?v=20261205-verkehrsarten">
 </head>
 <body>
   <div class="app">
@@ -25,7 +25,7 @@
       <div class="kopfaktionen">
         <span class="kopfzusatz">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4-8.4a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2m14.2-14.2a10 10 0 0 1 0 14.2"/></svg>
-          Echtzeitdaten aus ZÄPP
+          ZÄPP und Transitous
         </span>
         <button id="farbschemaschalter" class="farbschemaschalter" type="button" role="switch" aria-checked="false" aria-label="Dunkle Darstellung" title="Dunkle Darstellung einschalten">
           <svg class="farbschema-mond" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.6 14.3A8.8 8.8 0 0 1 9.7 3.4a8.8 8.8 0 1 0 10.9 10.9Z"/></svg>
@@ -43,6 +43,8 @@
           <option value="Bus">Bus</option>
           <option value="Straßenbahn">Straßenbahn</option>
           <option value="U-Bahn">U-Bahn</option>
+          <option value="S-Bahn">S-Bahn</option>
+          <option value="Regionalzug">Regionalzug (RE/RB)</option>
           <option value="Unbekannt">Sonstige</option>
         </select>
       </label>
@@ -77,6 +79,7 @@
         </div>
         <p class="hinweis" id="hinweis">Echtzeitdaten aus ZÄPP werden geladen.</p>
         <div class="dateninformationen"><span id="datenstand">Echtzeitdaten aus ZÄPP</span><span id="stadtfilter">Essen und Mülheim an der Ruhr</span><span id="haltestellenstatus">Haltestellen ab Zoom 13</span></div>
+        <p>Transitous-Positionen werden aus Echtzeitmeldungen (EZ) oder nur aus Fahrplanzeiten (FP) geschätzt. Daten von <a href="https://transitous.org/sources/">Transitous / DELFI</a> über <a href="https://www.inframap.live/">InfraMap</a>.</p>
         <h3>Verkehrsmittel</h3>
         <div class="legende" aria-label="Verkehrsmittel-Farben">
           <span class="legendenpunkt" style="--legendenfarbe: var(--bus)">Bus</span>
@@ -97,6 +100,7 @@
         <div class="statusleiste" aria-label="Datenverbindung">
           <div class="statusüberschrift"><span>Echtzeitdaten</span><span class="statusquelle">ZÄPP</span></div>
           <span id="verbindungsstatus" class="hinweis-chip" role="status">Verbindung wird hergestellt</span>
+          <span id="bahnstatus">Transitous-Daten werden geladen</span>
           <span id="feedzeit">Letzter Empfang: unbekannt</span>
         </div>
       </section>
@@ -130,7 +134,7 @@
     <footer class="fuss">© {{ copyright_jahre }} Erik Schauer, do1ffe@darc.de</footer>
   </div>
   <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-  <script src="/static/map.js?v=20261030-echtzeit1"></script>
+  <script src="/static/map.js?v=20261205-schaetzarten"></script>
   <script src="/static/oberflaeche.js?v=20261025-modern1"></script>
 </body>
 </html>

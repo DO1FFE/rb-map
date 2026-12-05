@@ -64,6 +64,53 @@ let zeitraumVersion = 0;
 let laufendeAktualisierungsVersion = null;
 
 let alleFahrzeuge = [];
+let ausfallAktiv = false;
+let zugbestand = [];
+let ersatzverkehr = [];
+let nächsterZugabruf = 0;
+let zugabrufLäuft = false;
+let transitousVerfügbar = false;
+const transitousArten = [
+  ['Bus', 'Busse'], ['Straßenbahn', 'Straßenbahnen'], ['U-Bahn', 'U-Bahnen'],
+  ['S-Bahn', 'S-Bahnen'], ['Regionalzug', 'Regionalzüge']
+];
+
+async function ladeZugverkehr() {
+  const anzeige = document.getElementById('bahnstatus');
+  if (!anzeige || zugabrufLäuft || performance.now() < nächsterZugabruf) return;
+  zugabrufLäuft = true;
+  try {
+    const züge = await ladeJSON('/api/bahnverkehr?nahverkehr=1');
+    if (!Array.isArray(züge)) throw new Error('Ungültiger Zugbestand');
+    const bestand = züge.filter(fahrzeugImZeitraum);
+    const istZug = fahrt => ['Regionalzug', 'S-Bahn'].includes(fahrt.verkehrsmittel);
+    zugbestand = bestand.filter(istZug);
+    ersatzverkehr = bestand.filter(fahrt => !istZug(fahrt));
+    transitousVerfügbar = true;
+  } catch {
+    zugbestand = [];
+    ersatzverkehr = [];
+    transitousVerfügbar = false;
+    anzeige.textContent = 'Transitous · Daten nicht verfügbar';
+  } finally {
+    nächsterZugabruf = performance.now() + 15000;
+    zugabrufLäuft = false;
+    aktualisiereLinienauswahl();
+    zeichneFahrzeuge();
+  }
+}
+
+function angezeigterBestand() {
+  return (ausfallAktiv ? ersatzverkehr : alleFahrzeuge).concat(zugbestand);
+}
+
+function aktualisiereAusfallanzeige(aktiv) {
+  if (aktiv === ausfallAktiv) return;
+  ausfallAktiv = aktiv;
+  übernehmeLiveLinien();
+  zeichneFahrzeuge();
+}
+
 let alleLinien = [];
 let alleHaltestellen = [];
 let karteManuellBewegt = false;
@@ -99,6 +146,7 @@ function html(wert) {
 
 function zeitraumHinweis() {
   const zeitraum = ZEITRÄUME.find(eintrag => eintrag.sekunden * 1000 === maximalesAlter);
+  if (ausfallAktiv) return 'ZÄPP liefert keine aktuellen Positionen. Die Karte zeigt Transitous-Schätzungen.';
   const zeittext = zeitraum.sekunden === 3600 ? 'der letzten Stunde' : `der letzten ${zeitraum.text}`;
   return `Echtzeitdaten aus ZÄPP. Neue Fahrzeugmeldungen werden automatisch übernommen. Angezeigt wird je Fahrzeug die zuletzt empfangene Position innerhalb ${zeittext}.`
     + ' Die letzte Position bleibt unabhängig vom Filter bis zu 6 Stunden gespeichert.'
@@ -275,6 +323,8 @@ function farbeFuerVerkehrsmittel(verkehrsmittel) {
     Bus: '#c53f32',
     Straßenbahn: '#f2c94c',
     'U-Bahn': '#245eb8',
+    'S-Bahn': '#16744e',
+    Regionalzug: '#72449a',
     Zug: '#3f5666'
   };
   return farben[verkehrsmittel] || '#8a5a00';
@@ -306,6 +356,10 @@ function kleinesSymbol(art) {
   return `<svg class="kleines-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pfade[art] || ''}</svg>`;
 }
 
+function schätzkürzel(fahrzeug) {
+  return fahrzeug.schätzung.startsWith('Nur') ? 'FP' : 'EZ';
+}
+
 function iconFuer(fahrzeug) {
   const hatRichtung = typeof fahrzeug.richtung === 'number' && Number.isFinite(fahrzeug.richtung);
   const klasse = hatRichtung ? 'mit-richtung' : '';
@@ -318,7 +372,7 @@ function iconFuer(fahrzeug) {
     className: '',
     html: `<div class="fahrzeug-symbol${fahrzeugIstFrisch(fahrzeug) ? '' : ' ältere-position'}" style="--marker-größe:${durchmesser}px">
       <div class="fahrzeug-marker ${klasse}" style="--marker-farbe:${farbe};--marker-text-farbe:${textfarbe};--richtung:${richtung}deg">${html(fahrzeug.linie)}</div>
-      ${auslastungsbalkenFuer(fahrzeug)}
+      ${fahrzeug.schätzung ? '<span class="schätzkennzeichen" title="' + html(fahrzeug.schätzung) + '">' + schätzkürzel(fahrzeug) + '</span>' : auslastungsbalkenFuer(fahrzeug)}
     </div>`,
     iconSize: [durchmesser + 14, durchmesser],
     iconAnchor: [durchmesser / 2, durchmesser / 2],
@@ -343,6 +397,7 @@ function popupFuer(fahrzeug) {
         ${linienplaketteFuer(fahrzeug)}
         <strong class="popup-ziel"><span class="sr-only">Ziel: </span>${html(fahrzeug.ziel || 'Unbekannt')}</strong>
       </div>
+      ${fahrzeug.schätzung ? '<strong>Transitous · ' + html(fahrzeug.schätzung) + '</strong>' : ''}
       <div class="popup-auslastung">${kleinesSymbol('personen')}<span>Auslastung: ${html(auslastungText(fahrzeug.auslastungen))}</span></div>
       <div class="popup-empfang">${kleinesSymbol('uhr')}<span class="empfangsalter" data-empfangen="${html(fahrzeug.empfangen_um)}">Letzter Empfang: ${html(empfangsalterText(fahrzeug.empfangen_um))}</span></div>
     </div>
@@ -441,6 +496,11 @@ function fahrzeugIstFrisch(fahrzeug) {
 }
 
 function fahrzeugImZeitraum(fahrzeug) {
+  if (fahrzeug.quelle === 'transitous') {
+    const alter = aktuelleServerzeit() - Date.parse(fahrzeug.empfangen_um);
+    return Number.isFinite(fahrzeug.lat) && Number.isFinite(fahrzeug.lon) && alter >= -5000 && alter < 60000;
+  }
+  if (fahrzeug.ausfallposition) return false;
   const empfangen = Date.parse(fahrzeug.empfangen_um);
   const alter = aktuelleServerzeit() - empfangen;
   return fahrzeug.quelle === 'zaepp'
@@ -452,7 +512,7 @@ function fahrzeugImZeitraum(fahrzeug) {
 }
 
 function gefilterteFahrzeuge() {
-  return alleFahrzeuge.filter(fahrzeug => {
+  return angezeigterBestand().filter(fahrzeug => {
     if (!fahrzeugImZeitraum(fahrzeug)) return false;
     if (linienfilter.value && fahrzeug.linie !== linienfilter.value) return false;
     if (verkehrsmittelfilter.value && fahrzeug.verkehrsmittel !== verkehrsmittelfilter.value) return false;
@@ -599,7 +659,7 @@ function übernehmeFahrzeugposition(fahrzeug, eintrag, frisch) {
 
 function zeigeFahrzeugAufKarte(kennung) {
   const eintrag = fahrzeugMarker.get(kennung);
-  const fahrzeug = alleFahrzeuge.find(fahrzeug => fahrzeug.id === kennung);
+  const fahrzeug = angezeigterBestand().find(fahrzeug => fahrzeug.id === kennung);
   if (!eintrag || !fahrzeug || !fahrzeugImZeitraum(fahrzeug)) return;
   ausgewählteFahrzeugkennung = kennung;
   markiereFahrzeugauswahl();
@@ -625,7 +685,7 @@ function zeichneFahrzeuge(geänderteKennung = null) {
   for (const fahrzeug of fahrzeuge) {
     const punkt = [fahrzeug.lat, fahrzeug.lon];
     const frisch = fahrzeugIstFrisch(fahrzeug);
-    const signatur = JSON.stringify([fahrzeug.linie, fahrzeug.verkehrsmittel, fahrzeug.richtung, fahrzeug.auslastungen, frisch]);
+    const signatur = JSON.stringify([fahrzeug.linie, fahrzeug.verkehrsmittel, fahrzeug.richtung, fahrzeug.auslastungen, frisch, fahrzeug.schätzung]);
     let eintrag = fahrzeugMarker.get(fahrzeug.id);
     if (eintrag && geänderteKennung && fahrzeug.id !== geänderteKennung && eintrag.frisch === frisch) {
       grenzen.push(punkt);
@@ -665,7 +725,26 @@ function zeichneFahrzeuge(geänderteKennung = null) {
   }
 
   anzahl.textContent = String(fahrzeuge.length);
-  gesamtanzahl.textContent = String(alleFahrzeuge.filter(fahrzeugImZeitraum).length);
+  const bestand = angezeigterBestand().filter(fahrzeugImZeitraum);
+  gesamtanzahl.textContent = String(bestand.length);
+  if (transitousVerfügbar) {
+    const anzahlJeArt = new Map();
+    let gesamt = 0;
+    for (const fahrt of bestand) {
+      if (fahrt.quelle !== 'transitous') continue;
+      gesamt++;
+      const zähler = anzahlJeArt.get(fahrt.verkehrsmittel) || { EZ: 0, FP: 0 };
+      zähler[schätzkürzel(fahrt)]++;
+      anzahlJeArt.set(fahrt.verkehrsmittel, zähler);
+    }
+    const aufteilung = transitousArten.map(([art, mehrzahl]) => {
+      const { EZ, FP } = anzahlJeArt.get(art) || { EZ: 0, FP: 0 };
+      const anzahl = EZ + FP;
+      return `${anzahl} ${anzahl === 1 ? art : mehrzahl} · ${EZ} EZ / ${FP} FP`;
+    });
+    document.getElementById('bahnstatus').textContent =
+      `Transitous · ${gesamt} ${gesamt === 1 ? 'Fahrzeug' : 'Fahrzeuge'}\n${aufteilung.join('\n')}`;
+  }
   zeichneFahrzeugliste(fahrzeuge);
   if (nachzuholendeFahrzeugkennung && document.visibilityState === 'visible') {
     const kennung = nachzuholendeFahrzeugkennung;
@@ -715,7 +794,7 @@ function zeichneFahrzeugliste(fahrzeuge = gefilterteFahrzeuge()) {
     const inhalt = `
       ${linienplaketteFuer(fahrzeug)}
       <span class="fahrzeug-ziel"><span class="sr-only">Ziel: </span>${html(fahrzeug.ziel || 'Unbekannt')}</span>
-      <span class="fahrzeug-auslastung">${auslastungsbalkenFuer(fahrzeug)}<span>Auslastung: ${html(auslastungText(fahrzeug.auslastungen))}</span></span>
+      <span class="fahrzeug-auslastung">${fahrzeug.schätzung ? html(fahrzeug.schätzung) : auslastungsbalkenFuer(fahrzeug) + '<span>Auslastung: ' + html(auslastungText(fahrzeug.auslastungen)) + '</span>'}</span>
       <span class="fahrzeug-pfeil">${kleinesSymbol('pfeil')}</span>
     `;
     if (eintrag.innerHTML !== inhalt) eintrag.innerHTML = inhalt;
@@ -753,12 +832,19 @@ function aktualisiereStatus(status, anfrageBeginn = { zeit: Date.now(), monoton:
     serverzeitVersatz = serverzeit - anfrageBeginn.zeit;
     serverzeitAnker = { zeit: serverzeit, monoton: anfrageBeginn.monoton };
   }
-  datenstand.textContent = 'Echtzeitdaten aus ZÄPP';
+  aktualisiereAusfallanzeige(status.ausfallanzeige === true);
+  datenstand.textContent = ausfallAktiv ? 'Transitous-Schätzungen' : 'Echtzeitdaten aus ZÄPP';
   positionsspeicherGestört = Boolean(status.speicherfehler);
-  verbindungsstatus.textContent = status.verbunden && status.abonniert
-    ? (positionsspeicherGestört ? 'Verbunden · Zwischenspeicher gestört' : 'Verbunden')
-    : 'Verbindung unterbrochen';
-  verbindungsstatus.classList.toggle('hinweis-chip', positionsspeicherGestört || !(status.verbunden && status.abonniert));
+  const verbunden = status.verbunden && status.abonniert;
+  const letzterEmpfang = Date.parse(status.letzte_aktualisierung);
+  const ohneLiveempfang = !Number.isFinite(letzterEmpfang)
+    || serverzeit - letzterEmpfang >= status.veraltet_nach_sekunden * 1000;
+  const meldungen = [verbunden ? 'Verbunden' : 'Verbindung unterbrochen'];
+  if (ausfallAktiv) meldungen.push('Ersatzanzeige');
+  else if (verbunden && ohneLiveempfang) meldungen.push('Keine aktuellen ZÄPP-Meldungen');
+  if (positionsspeicherGestört) meldungen.push('Zwischenspeicher gestört');
+  verbindungsstatus.textContent = meldungen.join(' · ');
+  verbindungsstatus.classList.toggle('hinweis-chip', !verbunden || ohneLiveempfang || positionsspeicherGestört);
   feedzeit.textContent = `Letzter Empfang: ${zeitFormatieren(status.letzte_aktualisierung)}`;
   stadtfilter.textContent = status.anzeigegebiet || 'Essen und Mülheim an der Ruhr';
   hinweis.textContent = zeitraumHinweis();
@@ -779,9 +865,13 @@ async function ladeJSON(pfad) {
 function aktualisiereLinienauswahl(artGeändert = false) {
   const aktuellerWert = linienfilter.value;
   const art = verkehrsmittelfilter.value;
-  const linien = alleLinien.filter(eintrag => !art || eintrag.verkehrsmittel === art);
+  const zusatzbestand = ausfallAktiv ? angezeigterBestand() : zugbestand;
+  const bahnlinien = [...new Map(zusatzbestand.map(fahrt => [fahrt.verkehrsmittel + fahrt.linie, fahrt])).values()]
+    .sort((a, b) => deutscherVergleich.compare(a.linie, b.linie));
+  const auswahl = ausfallAktiv ? bahnlinien : alleLinien.concat(bahnlinien);
+  const linien = auswahl.filter(eintrag => !art || eintrag.verkehrsmittel === art);
   const auswahlPasst = linien.some(eintrag => eintrag.linie === aktuellerWert);
-  const andereArt = art && alleLinien.some(eintrag => eintrag.linie === aktuellerWert) && !auswahlPasst;
+  const andereArt = art && auswahl.some(eintrag => eintrag.linie === aktuellerWert) && !auswahlPasst;
   // Beim Artwechsel darf eine bisherige fremde Linie den neuen Filter nicht leeren.
   const neuerWert = !auswahlPasst && (artGeändert || andereArt) ? '' : aktuellerWert;
   linienfilter.innerHTML = '<option value="">Alle Linien</option>';
@@ -812,6 +902,7 @@ async function ladeLinien(zeitraum = maximalesAlter / 1000, version = zeitraumVe
   if (version !== zeitraumVersion || revision !== liveDatenRevision) return;
   if (!Array.isArray(linien)) throw new Error('Ungültige Liniendaten');
   letzteLinienAktualisierung = Date.now();
+  if (ausfallAktiv) return;
   alleLinien = linien;
   // Die Art kann sich während der Anfrage geändert haben; immer die aktuelle verwenden.
   if (aktualisiereLinienauswahl()) zeichneFahrzeuge();
@@ -875,7 +966,7 @@ function beendeLiveVerbindung() {
 
 function übernehmeLiveLinien(linien = null) {
   const eindeutige = new Map();
-  for (const eintrag of linien || alleFahrzeuge) {
+  for (const eintrag of (ausfallAktiv ? [] : linien || alleFahrzeuge)) {
     if (eintrag.linie) eindeutige.set(JSON.stringify([eintrag.linie, eintrag.verkehrsmittel]), {
       linie: eintrag.linie, verkehrsmittel: eintrag.verkehrsmittel
     });
@@ -972,6 +1063,7 @@ async function aktualisiereSichtbareSeite() {
     beendeLiveVerbindung();
     return;
   }
+  ladeZugverkehr();
   if (liveVerbindung && performance.now() - letzterLiveEmpfang > LIVE_STILLE_MS) beendeLiveVerbindung();
   if (liveBereit) return;
   if (aktualisierungLaeuft && laufendeAktualisierungsVersion === zeitraumVersion) return;
@@ -981,6 +1073,13 @@ async function aktualisiereSichtbareSeite() {
 }
 
 function aktualisierePositionsalter() {
+  if (zugbestand.some(fahrt => !fahrzeugImZeitraum(fahrt))
+      || ersatzverkehr.some(fahrt => !fahrzeugImZeitraum(fahrt))) {
+    zugbestand = zugbestand.filter(fahrzeugImZeitraum);
+    ersatzverkehr = ersatzverkehr.filter(fahrzeugImZeitraum);
+    aktualisiereLinienauswahl();
+    zeichneFahrzeuge();
+  }
   const vorher = alleFahrzeuge.length;
   entferneVeralteteFahrzeuge();
   aktualisiereEmpfangsalter();

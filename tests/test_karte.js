@@ -269,7 +269,7 @@ async function umgebung(fahrzeuge = [fahrzeug()], uhrVersatz = 0, optionen = {})
           ...zustand.status, serverzeit: new Date(jetzt).toISOString(),
           anzeigezeitraum_sekunden: zeitraum
         },
-        '/api/linien': zustand.linien, '/api/haltestellen': []
+        '/api/bahnverkehr': [], '/api/linien': zustand.linien, '/api/haltestellen': []
       };
       assert.ok(Object.hasOwn(daten, adresse.pathname), `Unerwarteter API-Pfad: ${pfad}`);
       const nutzdaten = JSON.parse(JSON.stringify(daten[adresse.pathname]));
@@ -1478,7 +1478,7 @@ test('Defekte Pushnachrichten lösen einen sicheren Neuaufbau aus und bereits la
   await prüfung.dokumentEreignisse.visibilitychange();
   freigaben.forEach(fertig => fertig());
   await abruf;
-  assert.equal(prüfung.anfragen.length, anfragen + 2);
+  assert.equal(prüfung.anfragen.slice(anfragen).filter(anfrage => !anfrage.pfad.startsWith('/api/bahnverkehr')).length, 2);
   assert.equal(prüfung.ströme.length, 1);
 });
 

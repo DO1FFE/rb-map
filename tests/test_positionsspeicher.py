@@ -56,6 +56,31 @@ class PositionsspeicherTest(unittest.TestCase):
         dienst._bei_verbindung(client, None, None, ERFOLG, None)
         dienst._bei_abonnement(client, None, 42, [ERFOLG], None)
 
+    def test_ausfallanzeige_überlebt_neustart_und_endet_beim_liveempfang(self):
+        with uhr(0):
+            dienst = self._dienst()
+            self._verbinde(dienst)
+            self._empfange(dienst, retained=True)
+            self.assertIsNone(dienst.lade_ausfallanzeige()[0]["empfangen_um"])
+            self._empfange(dienst)
+            self.assertEqual(dienst.lade_ausfallanzeige(), [])
+            empfang = dienst.lade()["fahrzeuge"][0]["empfangen_um"]
+            dienst.stop()
+        with uhr(86400):
+            neu = self._dienst()
+            self._verbinde(neu)
+            self._empfange(neu, retained=True)
+            position, = neu.lade_ausfallanzeige()
+            self.assertEqual(position["empfangen_um"], empfang)
+            self.assertEqual(position["status"], "veraltet")
+            self._empfange(neu)
+            self.assertEqual(neu.lade_ausfallanzeige(), [])
+        with uhr(86460):
+            self.assertEqual(len(neu.lade_ausfallanzeige()), 1)
+            self._empfange(neu, offline=True)
+        with uhr(86520):
+            self.assertEqual(neu.lade_ausfallanzeige(), [])
+
     def test_neustart_stellt_originalzeit_wieder_her_und_erreicht_die_exakte_sechsstundengrenze(self):
         with uhr(0):
             dienst = self._dienst()

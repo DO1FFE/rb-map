@@ -57,6 +57,8 @@ class Positionsspeicher:
                     archiviert INTEGER NOT NULL CHECK (archiviert IN (0, 1)),
                     nutzlast TEXT NOT NULL
                 )""")
+                verbindung.execute("""CREATE TABLE IF NOT EXISTS ausfallpositionen (
+                    kennung TEXT PRIMARY KEY, meldung BLOB NOT NULL, empfang TEXT)""")
                 verbindung.execute("""CREATE TABLE IF NOT EXISTS fahrtziele (
                     kennung TEXT PRIMARY KEY,
                     ziel TEXT NOT NULL,
@@ -178,6 +180,20 @@ class Positionsspeicher:
             self._verbindung.execute("""DELETE FROM fahrzeugpositionen
                 WHERE length(CAST(nutzlast AS BLOB)) > ?""", (MAXIMALE_GESPEICHERTE_POSITION,))
         return [(kennung, nutzlast, bool(archiviert)) for kennung, nutzlast, archiviert in zeilen]
+
+    def lade_ausfallpositionen(self):
+        with self._sperre:
+            return self._verbindung.execute(
+                "SELECT kennung, meldung, empfang FROM ausfallpositionen"
+            ).fetchall()
+
+    def merke_ausfallposition(self, kennung, meldung, empfang):
+        with self._sperre, self._verbindung:
+            if meldung is None:
+                self._verbindung.execute("DELETE FROM ausfallpositionen WHERE kennung = ?", (kennung,))
+            else:
+                self._verbindung.execute("INSERT OR REPLACE INTO ausfallpositionen VALUES (?, ?, ?)",
+                                         (kennung, meldung, empfang))
 
     def entferne(self, kennungen) -> None:
         with self._sperre, self._verbindung:

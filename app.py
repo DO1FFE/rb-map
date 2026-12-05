@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from flask import Flask, Response, jsonify, render_template, request
 
+from bahnverkehr import Bahnverkehr
 from fahrtziele import (fasse_abfahrtsziele_zusammen, ist_neues_fahrtziel,
                        ist_einmalig_markiertes_fahrtziel, lade_einmalige_zielmarkierung)
 from gtfs_cache import (
@@ -123,6 +124,7 @@ def erstelle_app(config: Dict[str, Any] | None = None) -> Flask:
         einmalige_markierung = None
 
     stadt_filter = StadtFilter.aus_cache_oder_bbox(grenze_pfad, ersatzgebiete=ersatzgebiete)
+    bahnverkehr = Bahnverkehr(stadt_filter)
     speicher = GTFSSpeicher(datenbank_pfad)
     manager = DatenbasisManager(speicher, stadt_filter, zip_url, zip_pfad, auto_import=auto_import)
     realtime = ZaeppDienst(stadt_filter, automatisch_starten=automatisch_starten,
@@ -169,6 +171,19 @@ def erstelle_app(config: Dict[str, Any] | None = None) -> Flask:
     @app.route("/api/fahrtziele")
     def api_fahrtziele() -> Any:
         return jsonify(fasse_abfahrtsziele_zusammen(realtime.lade_fahrtziele(), einmalige_markierung))
+
+    @app.route("/api/bahnverkehr")
+    def api_bahnverkehr():
+        bestand = bahnverkehr.lade()
+        if bestand is None:
+            return jsonify({"fehler": "Zugdaten derzeit nicht verfügbar"}), 503
+        if request.args.get("nahverkehr") != "1":
+            bestand = [fahrt for fahrt in bestand if fahrt["verkehrsmittel"] in ("Regionalzug", "S-Bahn")]
+        return jsonify(bestand)
+
+    @app.route("/api/ausfallpositionen")
+    def api_ausfallpositionen():
+        return jsonify(realtime.lade_ausfallanzeige())
 
     @app.route("/api/fahrzeuge")
     def api_fahrzeuge() -> Any:
